@@ -13,7 +13,7 @@ This project examines Blinkit's order and delivery data across Mumbai and Bengal
 
 # Setup and reproduction
 
-- Python version: Python 3.13.1
+- Python version: Python 3.15.3
 - MySQL version: MySQL 8.0.46 for Win64 on x86_64 (MySQL Community Server - GPL)
 
 ### Execution order
@@ -55,57 +55,50 @@ python generate_data.py
 
 **Query:**
 
-```
-CREATE DATABASE blinkit_ops;
 
-USE blinkit_ops;
+    create database blinkit_ops;
 
-CREATE TABLE clusters (
-    cluster_id INT AUTO_INCREMENT PRIMARY KEY,
-    cluster_name VARCHAR(40) NOT NULL,
-    city VARCHAR(20) NOT NULL
-);
+     use blinkit_ops;
 
-CREATE TABLE dark_stores (
-    store_id INT AUTO_INCREMENT PRIMARY KEY,
-    store_name VARCHAR(40) NOT NULL,
+    create table  clusters (cluster_id INT PRIMARY KEY auto_increment ,cluster_name varchar(40) NOT NULL,
+    city varchar(20) NOT NULL);
+
+
+    create table dark_stores (
+    store_id int primary key auto_increment, store_name varchar(40) NOT NULL,
     cluster_id INT,
-    pickers_on_shift INT NOT NULL,
-    FOREIGN KEY (cluster_id)
-        REFERENCES clusters(cluster_id)
-        ON UPDATE CASCADE
-        ON DELETE SET NULL
-);
+    FOREIGN KEY (cluster_id)REFERENCES clusters(cluster_id) ON UPDATE CASCADE ON DELETE SET NULL,
+    pickers_on_shift INT NOT NULL);
 
-CREATE TABLE categories (
-    category_id INT AUTO_INCREMENT PRIMARY KEY,
-    category_name VARCHAR(40) NOT NULL
-);
 
-CREATE TABLE orders (
-    order_id INT AUTO_INCREMENT PRIMARY KEY,
+    create table categories (
+    category_id int primary key auto_increment ,category_name varchar(40) NOT NULL);
+
+
+    create table orders (
+    order_id int primary key auto_increment,
+    
     store_id INT,
+    FOREIGN KEY (store_id)
+    REFERENCES dark_stores(store_id)
+    ON UPDATE CASCADE
+    ON DELETE SET NULL,
+    
     category_id INT,
+     FOREIGN KEY (category_id)
+    REFERENCES categories(category_id)
+    ON UPDATE CASCADE
+    ON DELETE SET NULL,
+    
     order_week INT NOT NULL,
     order_hour INT NOT NULL,
-    day_part VARCHAR(12) NOT NULL,
     pick_minutes INT NOT NULL,
     ride_minutes INT NOT NULL,
     delivery_minutes INT NOT NULL,
     within_10_min INT NOT NULL,
     order_value_inr INT NOT NULL,
+	day_part VARCHAR(12) NOT NULL);
 
-    FOREIGN KEY (store_id)
-        REFERENCES dark_stores(store_id)
-        ON UPDATE CASCADE
-        ON DELETE SET NULL,
-
-    FOREIGN KEY (category_id)
-        REFERENCES categories(category_id)
-        ON UPDATE CASCADE
-        ON DELETE SET NULL
-);
-```
 
 **Output (markdown table):**
 
@@ -132,13 +125,14 @@ CREATE TABLE orders (
 **Query:**
 
 ```
--- A3
-SELECT COUNT(*) AS clusters_rows    FROM clusters;
-SELECT COUNT(*) AS dark_stores_rows FROM dark_stores;
-SELECT COUNT(*) AS categories_rows  FROM categories;
-SELECT COUNT(*) AS orders_rows      FROM orders;
+-- A3: row counts and checksum 
+SELECT COUNT(*) FROM clusters;
+SELECT COUNT(*) FROM dark_stores;
+SELECT COUNT(*) FROM categories;
+SELECT COUNT(*) FROM orders;
+
 SELECT SUM(delivery_minutes) AS total_delivery_minutes,
-       SUM(order_value_inr)  AS total_order_value_inr
+	   SUM(order_value_inr) AS total_order_value_inr
 FROM orders;
 ```
 
@@ -155,18 +149,19 @@ FROM orders;
 | -------------------------- | ------------------------- |
 | 45822                      | 1826582                   |
 
-All six checks match their expected values, providing a consistency check for the loaded dataset.
+
 
 ## A4a Orders whose store does not exist
 
 **Query:**
 
 ```
--- A4a
-SELECT COUNT(*) AS orders_with_missing_store
-FROM orders o
-LEFT JOIN dark_stores d ON o.store_id = d.store_id
-WHERE d.store_id IS NULL;
+-- A4a :
+SELECT COUNT(*) AS missing_stores FROM orders o
+LEFT JOIN dark_stores s
+    ON o.store_id = s.store_id
+WHERE s.store_id IS NULL;
+
 ```
 
 **Output (markdown table):**
@@ -182,12 +177,15 @@ The result shows that each order is linked to an existing dark store, with no mi
 **Query:**
 
 ```
--- A4b
-SELECT d.store_id, d.store_name, COUNT(o.order_id) AS order_count
-FROM dark_stores d
-LEFT JOIN orders o ON o.store_id = d.store_id
-GROUP BY d.store_id, d.store_name
+SELECT
+    s.store_id,
+    s.store_name,
+    COUNT(o.order_id) AS order_count FROM dark_stores s
+LEFT JOIN orders o
+    ON s.store_id = o.store_id
+GROUP BY s.store_id, s.store_name
 ORDER BY order_count ASC;
+
 ```
 
 **Output (markdown table):**
@@ -219,11 +217,14 @@ No orders are recorded for **Thane East Pilot DS-17 (store_id 17)**. The sum acr
 **Query:**
 
 ```
--- A4c
-SELECT d.store_id, d.store_name, COUNT(*) AS order_count
-FROM dark_stores d
-LEFT JOIN orders o ON o.store_id = d.store_id
-GROUP BY d.store_id, d.store_name
+-- A4c:
+SELECT
+    s.store_id,
+    s.store_name,
+    COUNT(*) AS order_count FROM dark_stores s
+LEFT JOIN orders o
+    ON s.store_id = o.store_id
+GROUP BY s.store_id, s.store_name
 ORDER BY order_count ASC;
 ```
 
@@ -256,21 +257,20 @@ ORDER BY order_count ASC;
 **Query:**
 
 ```
--- A5
+-- A5:              
 START TRANSACTION;
 
-SELECT COUNT(*) AS store16_week8_orders
-FROM orders
+SELECT COUNT(*) AS store16_week8_count FROM orders
 WHERE store_id = 16 AND order_week = 8;
 
 DELETE FROM orders
 WHERE store_id = 16 AND order_week = 8;
 
-SELECT COUNT(*) AS total_orders_after_delete FROM orders;
-
+SELECT COUNT(*) AS total_after_delete FROM orders;
 ROLLBACK;
 
-SELECT COUNT(*) AS total_orders_after_rollback FROM orders;
+SELECT COUNT(*) AS total_orders
+FROM orders;
 ```
 
 **Output (markdown table):**
@@ -301,7 +301,7 @@ data = build_dataset()
 **Output (full, unedited):**
 
 ```
-=== Task 1: day parts ===
+=== Task 1-day parts ===
 6 Morning
 10 Morning
 11 Afternoon
@@ -1205,26 +1205,5 @@ The **expected gain** is the estimated number of late orders that could be recov
 
 The fixes are ordered from the largest estimated recovery to the smallest (220, 91, then 52). Reaching the target in all three groups could recover around 363 late orders over the eight-week period.
 
-## About
 
-An investigation of quick-commerce delivery delays using Python and SQL.
-
-### Resources
-
-[Readme](https://github.com/manas71845/blinkit-ops-analysis#readme-ov-file)
-
-[Activity](https://github.com/manas71845/blinkit-ops-analysis/activity)
-
-### Stars
-
-**0** stars
-
-### Watchers
-
-**0** watching
-
-### Forks
-
-[**0** forks](https://github.com/manas71845/blinkit-ops-analysis/forks)
-
-[Report repositor](https://github.com/contact/report-content?content_url=https%3A%2F%2Fgithub.com%2Fmanas71845%2Fblinkit-ops-analysis\&report=manas71845+%28user%29)
+[Report repositor](https://github.com/contact/report-content?content_url=https%3A%2F%2Fgithub.com%2Fmanas71845%2Fblinkit-ops-analysis\&re
