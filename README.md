@@ -10,3 +10,5 @@ This project examines Blinkit's order and delivery data across Mumbai and Bengal
 | `schema.sql` | Creates the required database and tables |
 | `queries.sql` | Stores SQL queries used to analyse delivery performance |
 | `analysis.py` | Performs data analysis and identifies delivery bottlenecks |
+
+
