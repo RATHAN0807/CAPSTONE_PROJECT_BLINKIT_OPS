@@ -304,6 +304,7 @@ data = build_dataset()
 **Output (full, unedited):**
 
 ```
+==TASK:1==
 6 Morning
 10 Morning
 11 Afternoon
@@ -314,11 +315,13 @@ data = build_dataset()
 23 Late night
 Mismatches: 0
 
+==TASK:2==
 Stores with no orders:
 17 ('Thane East Pilot DS-17', 'Thane-Mulund', 'Mumbai')
 
 Total orders loaded: 4947
 
+==TASK:3==
 Task 3: Statistics for all orders
 Number of orders: 4947
 Compliance percentage: 76.7
@@ -327,6 +330,7 @@ Standard deviation: 2.08
 Mode: 9
 Flag disagreement count: 0
 
+==TASK:4==
  HOUR TABLE
 Segment                        Orders     Compliance      Mean            Std Dev         Mode
 16                             255        75.3            9.45            2.37            10
@@ -378,6 +382,7 @@ Late night                     567        77.2            9.17            1.84  
 Lowest compliance hour: 18
 Highest compliance hour: 7
 
+==TASK:5==
 ALL 32 CELLS
 ('Andheri-Bandra West', 'Morning') (166, 78.91566265060241, 9.0, 1.7664885869177993, 9)
 ('Andheri-Bandra West', 'Afternoon') (205, 81.95121951219512, 9.117073170731707, 1.6750540492225245, 10)
@@ -434,6 +439,7 @@ Cell: ('Thane-Mulund', 'Late night')
 Orders: 49
 Compliance: 10.2
 
+==TASK:6==
 TASK 6: PYTHON RESULTS FOR SQL COMPARISON
 
 Rank: 1
@@ -454,6 +460,7 @@ Python orders: 214
 Python compliance: 59.8
 Python late orders: 86
 
+==TASK:7==
 OVERALL PICK MEAN: 3.86
 OVERALL RIDE MEAN: 5.4
 
@@ -567,6 +574,7 @@ Gap: -15.2
 
 Category-driven: Yes
 
+==TASK:8==
 TASK 8: WEEKLY DECLINE ANALYSIS
 
 CITY: Mumbai
