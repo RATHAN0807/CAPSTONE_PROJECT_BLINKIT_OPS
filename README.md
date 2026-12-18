@@ -1,5 +1,11 @@
 # CAPSTONE_PROJECT_BLINKIT_OPS
 This project examines Blinkit's order and delivery data across Mumbai and Bengaluru over an eight-week period. The purpose is to understand delivery performance, identify areas causing delays and analyse factors affecting the 10-minute delivery target. Python and MySQL are used to process the data, perform analysis and find useful insights. The project also suggests practical actions to improve delivery speed and operational efficiency.
+
+# Setup and reproduction
+
+- Python version: Python 3.15.3
+- MySQL version: MySQL 8.0.47 for Win64 on x86_64 (MySQL Community Server - GPL)
+
 ## Repository Contents
 
 | File Name | Purpose |
@@ -11,10 +17,6 @@ This project examines Blinkit's order and delivery data across Mumbai and Bengal
 | `queries.sql` | Stores SQL queries used to analyse delivery performance |
 | `analysis.py` | Performs data analysis and identifies delivery bottlenecks |
 
-# Setup and reproduction
-
-- Python version: Python 3.15.3
-- MySQL version: MySQL 8.0.46 for Win64 on x86_64 (MySQL Community Server - GPL)
 
 ### Execution order
 
@@ -42,7 +44,7 @@ python generate_data.py
 **Note:** The index statement in `queries.sql` is a one-time operation. When running the file again, leave it out if the index has already been created.
 
 **Self-check sums (query A3):**
-
+---
 | **total_delivery_minutes** | **total_order_value_inr** |
 | -------------------------- | ------------------------- |
 | 45822                      | 1826582                   |
@@ -55,7 +57,7 @@ python generate_data.py
 
 **Query:**
 
-
+---
     create database blinkit_ops;
 
      use blinkit_ops;
@@ -98,6 +100,7 @@ python generate_data.py
     within_10_min INT NOT NULL,
     order_value_inr INT NOT NULL,
 	day_part VARCHAR(12) NOT NULL);
+---
 
 
 **Output (markdown table):**
@@ -301,7 +304,6 @@ data = build_dataset()
 **Output (full, unedited):**
 
 ```
-=== Task 1-day parts ===
 6 Morning
 10 Morning
 11 Afternoon
@@ -310,150 +312,298 @@ data = build_dataset()
 20 Evening
 21 Late night
 23 Late night
-Orders with stored day_part different from day_part(order_hour): 0
+Mismatches: 0
 
-=== Task 2: look-ups ===
-Store with no orders: 17 ('Thane East Pilot DS-17', 'Thane-Mulund', 'Mumbai')
+Stores with no orders:
+17 ('Thane East Pilot DS-17', 'Thane-Mulund', 'Mumbai')
+
 Total orders loaded: 4947
 
-=== Task 3: statistics for all orders ===
-(n, compliance_pct, mean_delivery, std_dev, mode) = (4947, 76.7, 9.26, 2.08, 9)
-Orders where computed flag disagrees with within_10_min: 0
+Task 3: Statistics for all orders
+Number of orders: 4947
+Compliance percentage: 76.7
+Mean delivery time: 9.26
+Standard deviation: 2.08
+Mode: 9
+Flag disagreement count: 0
 
-=== Task 4: segment tables ===
+ HOUR TABLE
+Segment                        Orders     Compliance      Mean            Std Dev         Mode
+16                             255        75.3            9.45            2.37            10
+19                             559        73.2            9.43            2.25            9
+20                             446        74.7            9.39            2.22            8
+9                              391        73.9            9.32            2.19            9
+8                              291        77.0            9.27            2.02            9
+17                             273        74.7            9.49            2.35            8
+12                             320        79.7            9.09            1.91            8
+22                             170        82.9            8.99            1.77            9
+13                             363        77.7            9.08            2.02            9
+15                             190        81.6            9.14            1.65            9
+18                             428        72.9            9.41            2.23            9
+7                              116        86.2            8.84            1.60            10
+11                             239        80.3            9.03            1.88            9
+10                             222        76.6            9.35            2.04            9
+21                             306        75.8            9.23            1.84            9
+6                              61         77.0            8.95            1.79            9
+14                             226        84.1            9.05            1.88            9
+23                             91         71.4            9.30            1.95            9
 
---- By order_hour ---
-segment                           orders  compliance      mean       std  mode
-6                                     61        77.0      8.95      1.79     9
-7                                    116        86.2      8.84      1.60    10
-8                                    291        77.0      9.27      2.02     9
-9                                    391        73.9      9.32      2.19     9
-10                                   222        76.6      9.35      2.04     9
-11                                   239        80.3      9.03      1.88     9
-12                                   320        79.7      9.09      1.91     8
-13                                   363        77.7      9.08      2.02     9
-14                                   226        84.1      9.05      1.88     9
-15                                   190        81.6      9.14      1.65     9
-16                                   255        75.3      9.45      2.37    10
-17                                   273        74.7      9.49      2.35     8
-18                                   428        72.9      9.41      2.23     9
-19                                   559        73.2      9.43      2.25     9
-20                                   446        74.7      9.39      2.22     8
-21                                   306        75.8      9.23      1.84     9
-22                                   170        82.9      8.99      1.77     9
-23                                    91        71.4      9.30      1.95     9
+ CLUSTER TABLE
+Segment                        Orders     Compliance      Mean            Std Dev         Mode
+Thane-Mulund                   447        75.2            9.32            1.90            9
+Andheri-Bandra West            752        52.5            10.63           2.62            10
+South Mumbai                   615        92.0            8.27            1.62            8
+Electronic City-Bannerghatta   439        80.0            9.21            1.59            9
+Whitefield-Marathahalli        646        67.2            9.85            2.08            9
+Indiranagar-CBD                686        89.9            8.46            1.64            9
+Koramangala-HSR                773        78.3            9.13            2.01            8
+Navi Mumbai                    589        82.9            9.01            1.60            9
 
---- By cluster ---
-segment                           orders  compliance      mean       std  mode
-Andheri-Bandra West                  752        52.5     10.63      2.62    10
-Electronic City-Bannerghatta         439        80.0      9.21      1.59     9
-Indiranagar-CBD                      686        89.9      8.46      1.64     9
-Koramangala-HSR                      773        78.3      9.13      2.01     8
-Navi Mumbai                          589        82.9      9.01      1.60     9
-South Mumbai                         615        92.0      8.27      1.62     8
-Thane-Mulund                         447        75.2      9.32      1.90     9
-Whitefield-Marathahalli              646        67.2      9.85      2.08     9
+ CATEGORY TABLE
+Segment                        Orders     Compliance      Mean            Std Dev         Mode
+Fresh Produce                  1158       73.1            9.41            2.21            9
+Dairy and Eggs                 923        77.4            9.24            2.03            9
+Home and Cleaning              552        77.0            9.36            2.08            9
+Personal Care                  523        80.7            9.10            2.01            9
+Snacks and Beverages           1012       78.3            9.11            2.09            9
+Staples and Grains             779        76.0            9.31            1.96            9
 
---- By category ---
-segment                           orders  compliance      mean       std  mode
-Dairy and Eggs                       923        77.4      9.24      2.03     9
-Fresh Produce                       1158        73.1      9.41      2.21     9
-Home and Cleaning                    552        77.0      9.36      2.08     9
-Personal Care                        523        80.7      9.10      2.01     9
-Snacks and Beverages                1012        78.3      9.11      2.09     9
-Staples and Grains                   779        76.0      9.31      1.96     9
+ DAY PART TABLE
+Segment                        Orders     Compliance      Mean            Std Dev         Mode
+Evening                        1961       73.9            9.43            2.27            9
+Morning                        1081       76.8            9.24            2.04            9
+Afternoon                      1338       80.3            9.08            1.90            9
+Late night                     567        77.2            9.17            1.84            9
 
---- By day part ---
-segment                           orders  compliance      mean       std  mode
-Afternoon                           1338        80.3      9.08      1.90     9
-Evening                             1961        73.9      9.43      2.27     9
-Late night                           567        77.2      9.17      1.84     9
-Morning                             1081        76.8      9.24      2.04     9
+Lowest compliance hour: 18
+Highest compliance hour: 7
 
-Hour with lowest compliance (>=100 orders): 18 (72.9%)
-Hour with highest compliance (>=100 orders): 7 (86.2%)
+ALL 32 CELLS
+('Andheri-Bandra West', 'Morning') (166, 78.91566265060241, 9.0, 1.7664885869177993, 9)
+('Andheri-Bandra West', 'Afternoon') (205, 81.95121951219512, 9.117073170731707, 1.6750540492225245, 10)
+('Andheri-Bandra West', 'Evening') (294, 9.183673469387756, 13.040816326530612, 1.8252855559670327, 13)
+('Andheri-Bandra West', 'Late night') (87, 79.3103448275862, 9.137931034482758, 1.7232181454630031, 9)
+('South Mumbai', 'Morning') (125, 88.8, 8.464, 1.7136814173001935, 9)
+('South Mumbai', 'Afternoon') (174, 94.82758620689656, 8.097701149425287, 1.5962223371976714, 8)
+('South Mumbai', 'Evening') (260, 91.92307692307692, 8.257692307692308, 1.5905183182566816, 8)
+('South Mumbai', 'Late night') (56, 91.07142857142857, 8.446428571428571, 1.545958358073709, 9)
+('Navi Mumbai', 'Morning') (122, 84.42622950819673, 9.073770491803279, 1.4995520248376975, 9)
+('Navi Mumbai', 'Afternoon') (158, 80.37974683544303, 9.170886075949367, 1.6116389879646238, 8)
+('Navi Mumbai', 'Evening') (238, 82.77310924369748, 8.96218487394958, 1.6018105090796757, 9)
+('Navi Mumbai', 'Late night') (71, 85.91549295774648, 8.71830985915493, 1.6460203701403215, 9)
+('Thane-Mulund', 'Morning') (110, 80.0, 9.10909090909091, 1.597415267608923, 9)
+('Thane-Mulund', 'Afternoon') (111, 82.88288288288288, 8.981981981981981, 1.671067965050942, 9)
+('Thane-Mulund', 'Evening') (177, 85.31073446327684, 8.898305084745763, 1.6123981008847839, 9)
+('Thane-Mulund', 'Late night') (49, 10.204081632653061, 12.081632653061224, 1.6392722961651591, 11)
+('Koramangala-HSR', 'Morning') (172, 88.37209302325581, 8.790697674418604, 1.5258720653324882, 9)
+('Koramangala-HSR', 'Afternoon') (214, 59.813084112149525, 9.985981308411215, 2.5804422064752863, 8)
+('Koramangala-HSR', 'Evening') (293, 83.61774744027304, 8.77815699658703, 1.7336069884403291, 8)
+('Koramangala-HSR', 'Late night') (94, 85.1063829787234, 8.936170212765957, 1.427753112324053, 8)
+('Whitefield-Marathahalli', 'Morning') (151, 23.841059602649008, 11.900662251655628, 2.2160013116147685, 12)
+('Whitefield-Marathahalli', 'Afternoon') (174, 79.3103448275862, 9.224137931034482, 1.6263961653675147, 9)
+('Whitefield-Marathahalli', 'Evening') (247, 80.97165991902834, 9.263157894736842, 1.5687932607285486, 10)
+('Whitefield-Marathahalli', 'Late night') (74, 81.08108108108108, 9.094594594594595, 1.4719808213251828, 9)
+('Indiranagar-CBD', 'Morning') (156, 92.3076923076923, 8.294871794871796, 1.5368046633541437, 8)
+('Indiranagar-CBD', 'Afternoon') (177, 90.96045197740112, 8.548022598870057, 1.618819071400498, 9)
+('Indiranagar-CBD', 'Evening') (271, 89.66789667896678, 8.44649446494465, 1.6624506981471976, 8)
+('Indiranagar-CBD', 'Late night') (82, 84.14634146341463, 8.609756097560975, 1.772115296316361, 8)
+('Electronic City-Bannerghatta', 'Morning') (79, 82.27848101265823, 9.215189873417721, 1.6510133909549745, 9)
+('Electronic City-Bannerghatta', 'Afternoon') (125, 76.0, 9.344, 1.6253196608667475, 9)
+('Electronic City-Bannerghatta', 'Evening') (181, 81.76795580110497, 9.104972375690608, 1.5785256511318058, 9)
+('Electronic City-Bannerghatta', 'Late night') (54, 79.62962962962963, 9.24074074074074, 1.4264068453075338, 9)
 
-=== Task 5: cells ===
-cluster                         day_part      orders  compliance      mean       std  mode
-Andheri-Bandra West             Afternoon        205        82.0      9.12      1.68    10
-Andheri-Bandra West             Evening          294         9.2     13.04      1.83    13
-Andheri-Bandra West             Late night        87        79.3      9.14      1.72     9
-Andheri-Bandra West             Morning          166        78.9      9.00      1.77     9
-Electronic City-Bannerghatta    Afternoon        125        76.0      9.34      1.63     9
-Electronic City-Bannerghatta    Evening          181        81.8      9.10      1.58     9
-Electronic City-Bannerghatta    Late night        54        79.6      9.24      1.43     9
-Electronic City-Bannerghatta    Morning           79        82.3      9.22      1.65     9
-Indiranagar-CBD                 Afternoon        177        91.0      8.55      1.62     9
-Indiranagar-CBD                 Evening          271        89.7      8.45      1.66     8
-Indiranagar-CBD                 Late night        82        84.1      8.61      1.77     8
-Indiranagar-CBD                 Morning          156        92.3      8.29      1.54     8
-Koramangala-HSR                 Afternoon        214        59.8      9.99      2.58     8
-Koramangala-HSR                 Evening          293        83.6      8.78      1.73     8
-Koramangala-HSR                 Late night        94        85.1      8.94      1.43     8
-Koramangala-HSR                 Morning          172        88.4      8.79      1.53     9
-Navi Mumbai                     Afternoon        158        80.4      9.17      1.61     8
-Navi Mumbai                     Evening          238        82.8      8.96      1.60     9
-Navi Mumbai                     Late night        71        85.9      8.72      1.65     9
-Navi Mumbai                     Morning          122        84.4      9.07      1.50     9
-South Mumbai                    Afternoon        174        94.8      8.10      1.60     8
-South Mumbai                    Evening          260        91.9      8.26      1.59     8
-South Mumbai                    Late night        56        91.1      8.45      1.55     9
-South Mumbai                    Morning          125        88.8      8.46      1.71     9
-Thane-Mulund                    Afternoon        111        82.9      8.98      1.67     9
-Thane-Mulund                    Evening          177        85.3      8.90      1.61     9
-Thane-Mulund                    Late night        49        10.2     12.08      1.64    11
-Thane-Mulund                    Morning          110        80.0      9.11      1.60     9
-Whitefield-Marathahalli         Afternoon        174        79.3      9.22      1.63     9
-Whitefield-Marathahalli         Evening          247        81.0      9.26      1.57    10
-Whitefield-Marathahalli         Late night        74        81.1      9.09      1.47     9
-Whitefield-Marathahalli         Morning          151        23.8     11.90      2.22    12
+Number of qualifying cells: 23
 
-Qualifying cells (>=100 orders): 23
+Rank: 1
+Cell: ('Andheri-Bandra West', 'Evening')
+Statistics: (294, 9.183673469387756, 13.040816326530612, 1.8252855559670327, 13)
+Late orders: 267
 
-Three bottleneck patterns (rank order):
-1. Andheri-Bandra West | Evening | orders=294 | compliance=9.2% | late orders=267
-2. Whitefield-Marathahalli | Morning | orders=151 | compliance=23.8% | late orders=115
-3. Koramangala-HSR | Afternoon | orders=214 | compliance=59.8% | late orders=86
+Rank: 2
+Cell: ('Whitefield-Marathahalli', 'Morning')
+Statistics: (151, 23.841059602649008, 11.900662251655628, 2.2160013116147685, 12)
+Late orders: 115
 
-Lowest-compliance NON-qualifying cell: Thane-Mulund | Late night | orders=49 | compliance=10.2%
+Rank: 3
+Cell: ('Koramangala-HSR', 'Afternoon')
+Statistics: (214, 59.813084112149525, 9.985981308411215, 2.5804422064752863, 8)
+Late orders: 86
 
-=== Task 7: which stage, which category ===
-All orders: mean pick = 3.86, mean ride = 5.40
+Lowest compliance non-qualifying cell:
+Cell: ('Thane-Mulund', 'Late night')
+Orders: 49
+Compliance: 10.2
 
-Pattern 1: Andheri-Bandra West | Evening
-  mean pick 7.59 (excess 3.73), mean ride 5.45 (excess 0.05) -> stage: picking
-  Dairy and Eggs           orders=  46  compliance=  6.5%  gap=   2.7
-  Fresh Produce            orders=  71  compliance=  9.9%  gap=  -0.7
-  Home and Cleaning        orders=  36  compliance= 13.9%  gap=  -4.7
-  Personal Care            orders=  36  compliance= 11.1%  gap=  -1.9
-  Snacks and Beverages     orders=  61  compliance=  6.6%  gap=   2.6
-  Staples and Grains       orders=  44  compliance=  9.1%  gap=   0.1
-  category-driven: no
+TASK 6: PYTHON RESULTS FOR SQL COMPARISON
 
-Pattern 2: Whitefield-Marathahalli | Morning
-  mean pick 3.58 (excess -0.28), mean ride 8.32 (excess 2.92) -> stage: riding
-  Dairy and Eggs           orders=  34  compliance= 20.6%  gap=   3.3
-  Fresh Produce            orders=  37  compliance= 29.7%  gap=  -5.9
-  Snacks and Beverages     orders=  34  compliance= 20.6%  gap=   3.3
-  category-driven: no
+Rank: 1
+Cell: ('Andheri-Bandra West', 'Evening')
+Python orders: 294
+Python compliance: 9.2
+Python late orders: 267
 
-Pattern 3: Koramangala-HSR | Afternoon
-  mean pick 4.83 (excess 0.97), mean ride 5.16 (excess -0.25) -> stage: picking
-  Dairy and Eggs           orders=  32  compliance= 90.6%  gap= -30.8
-  Fresh Produce            orders=  71  compliance=  8.5%  gap=  51.4
-  Home and Cleaning        orders=  25  compliance= 76.0%  gap= -16.2
-  Personal Care            orders=  20  compliance= 95.0%  gap= -35.2
-  Snacks and Beverages     orders=  42  compliance= 88.1%  gap= -28.3
-  Staples and Grains       orders=  24  compliance= 75.0%  gap= -15.2
-  category-driven: yes
-  Fresh Produce mean pick = 7.52 vs other orders in cell = 3.49
+Rank: 2
+Cell: ('Whitefield-Marathahalli', 'Morning')
+Python orders: 151
+Python compliance: 23.8
+Python late orders: 115
 
-=== Task 8: weeks 1-2 vs weeks 7-8 ===
-Mumbai | all orders: weeks1-2 orders=574 compliance=80.8% | weeks7-8 orders=639 compliance=66.7% | fall=14.2
-Mumbai | outside the three patterns: weeks1-2 orders=512 compliance=87.7% | weeks7-8 orders=547 compliance=77.5% | fall=10.2
-Bengaluru | all orders: weeks1-2 orders=562 compliance=84.9% | weeks7-8 orders=698 compliance=72.6% | fall=12.2
-Bengaluru | outside the three patterns: weeks1-2 orders=475 compliance=89.1% | weeks7-8 orders=590 compliance=78.0% | fall=11.1
+Rank: 3
+Cell: ('Koramangala-HSR', 'Afternoon')
+Python orders: 214
+Python compliance: 59.8
+Python late orders: 86
 
+OVERALL PICK MEAN: 3.86
+OVERALL RIDE MEAN: 5.4
+
+Bottleneck Cell: ('Andheri-Bandra West', 'Evening')
+Mean pick: 7.59
+Mean ride: 5.45
+Pick excess: 3.73
+Ride excess: 0.05
+Slow stage: picking
+
+Category Analysis
+
+Category: Fresh Produce
+Orders: 71
+Compliance: 9.9
+Gap: -0.7
+
+Category: Home and Cleaning
+Orders: 36
+Compliance: 13.9
+Gap: -4.7
+
+Category: Staples and Grains
+Orders: 44
+Compliance: 9.1
+Gap: 0.1
+
+Category: Dairy and Eggs
+Orders: 46
+Compliance: 6.5
+Gap: 2.7
+
+Category: Personal Care
+Orders: 36
+Compliance: 11.1
+Gap: -1.9
+
+Category: Snacks and Beverages
+Orders: 61
+Compliance: 6.6
+Gap: 2.6
+
+Category-driven: No
+
+Bottleneck Cell: ('Whitefield-Marathahalli', 'Morning')
+Mean pick: 3.58
+Mean ride: 8.32
+Pick excess: -0.28
+Ride excess: 2.92
+Slow stage: riding
+
+Category Analysis
+
+Category: Fresh Produce
+Orders: 37
+Compliance: 29.7
+Gap: -5.9
+
+Category: Dairy and Eggs
+Orders: 34
+Compliance: 20.6
+Gap: 3.3
+
+Category: Snacks and Beverages
+Orders: 34
+Compliance: 20.6
+Gap: 3.3
+
+Category-driven: No
+
+Bottleneck Cell: ('Koramangala-HSR', 'Afternoon')
+Mean pick: 4.83
+Mean ride: 5.16
+Pick excess: 0.97
+Ride excess: -0.25
+Slow stage: picking
+
+Category Analysis
+
+Category: Personal Care
+Orders: 20
+Compliance: 95.0
+Gap: -35.2
+
+Category: Home and Cleaning
+Orders: 25
+Compliance: 76.0
+Gap: -16.2
+
+Category: Snacks and Beverages
+Orders: 42
+Compliance: 88.1
+Gap: -28.3
+
+Category: Fresh Produce
+Orders: 71
+Compliance: 8.5
+Gap: 51.4
+Category mean pick: 7.52
+Other orders mean pick: 3.49
+
+Category: Dairy and Eggs
+Orders: 32
+Compliance: 90.6
+Gap: -30.8
+
+Category: Staples and Grains
+Orders: 24
+Compliance: 75.0
+Gap: -15.2
+
+Category-driven: Yes
+
+TASK 8: WEEKLY DECLINE ANALYSIS
+
+CITY: Mumbai
+
+ALL ORDERS
+Weeks 1-2 orders: 574
+Weeks 1-2 compliance: 80.8
+Weeks 7-8 orders: 639
+Weeks 7-8 compliance: 66.7
+Order fall: -65
+Compliance fall: 14.2
+
+ORDERS OUTSIDE THREE BOTTLENECK CELLS
+Weeks 1-2 orders: 512
+Weeks 1-2 compliance: 87.7
+Weeks 7-8 orders: 547
+Weeks 7-8 compliance: 77.5
+Order fall: -35
+Compliance fall: 10.2
+
+CITY: Bengaluru
+
+ALL ORDERS
+Weeks 1-2 orders: 562
+Weeks 1-2 compliance: 84.9
+Weeks 7-8 orders: 698
+Weeks 7-8 compliance: 72.6
+Order fall: -136
+Compliance fall: 12.2
+
+ORDERS OUTSIDE THREE BOTTLENECK CELLS
+Weeks 1-2 orders: 475
+Weeks 1-2 compliance: 89.1
+Weeks 7-8 orders: 590
+Weeks 7-8 compliance: 78.0
+Order fall: -115
+Compliance fall: 11.1
 ```
 
 ## Task results as markdown tables
@@ -583,13 +733,17 @@ The corresponding labelled SQL queries for this part can be found in `queries.sq
 
 ```
 -- C1
-SELECT c.city, COUNT(*) AS orders,
-       ROUND(100.0 * SUM(o.within_10_min) / COUNT(*), 1) AS compliance_pct,
-       ROUND(AVG(o.delivery_minutes), 2) AS avg_delivery_minutes
-FROM orders o
-JOIN dark_stores d ON o.store_id = d.store_id
-JOIN clusters c ON d.cluster_id = c.cluster_id
-GROUP BY c.city;
+
+SELECT c.city,
+    COUNT(o.order_id) AS orders,
+    ROUND(100.0 * SUM(o.within_10_min) / COUNT(*), 1) AS compliance_pct,
+    ROUND(AVG(o.delivery_minutes), 2) AS avg_delivery_minutes FROM orders o
+JOIN dark_stores ds
+    ON o.store_id = ds.store_id
+JOIN clusters c
+    ON ds.cluster_id = c.cluster_id
+GROUP BY c.city
+ORDER BY c.city;
 ```
 
 **Output (markdown table):**
@@ -605,12 +759,13 @@ GROUP BY c.city;
 
 ```
 -- C2
-SELECT o.order_hour, COUNT(*) AS orders,
-       ROUND(100.0 * SUM(o.within_10_min) / COUNT(*), 1) AS compliance_pct,
-       ROUND(AVG(o.delivery_minutes), 2) AS avg_delivery_minutes
-FROM orders o
-GROUP BY o.order_hour
-ORDER BY o.order_hour;
+
+SELECT order_hour,
+    COUNT(order_id) AS orders,
+    ROUND(100.0 * SUM(within_10_min) / COUNT(*), 1) AS compliance_pct,
+    ROUND(AVG(delivery_minutes), 2) AS avg_delivery_minutes FROM orders
+GROUP BY order_hour
+ORDER BY order_hour;
 ```
 
 **Output (markdown table):**
@@ -642,12 +797,15 @@ ORDER BY o.order_hour;
 
 ```
 -- C3
-SELECT c.cluster_name, c.city, COUNT(*) AS orders,
-       ROUND(100.0 * SUM(o.within_10_min) / COUNT(*), 1) AS compliance_pct,
-       ROUND(AVG(o.delivery_minutes), 2) AS avg_delivery_minutes
-FROM orders o
-JOIN dark_stores d ON o.store_id = d.store_id
-JOIN clusters c ON d.cluster_id = c.cluster_id
+
+SELECT c.cluster_name,c.city,
+    COUNT(o.order_id) AS orders,
+    ROUND(100.0 * SUM(o.within_10_min) / COUNT(*), 1) AS compliance_pct,
+    ROUND(AVG(o.delivery_minutes), 2) AS avg_delivery_minutes FROM orders o
+JOIN dark_stores ds
+    ON o.store_id = ds.store_id
+JOIN clusters c
+    ON ds.cluster_id = c.cluster_id
 GROUP BY c.cluster_name, c.city
 ORDER BY compliance_pct ASC;
 ```
@@ -697,22 +855,23 @@ ORDER BY compliance_pct ASC;
 
 ```
 -- C5
-WITH cell AS (
-    SELECT c.cluster_name, o.day_part, COUNT(*) AS orders,
-           ROUND(100.0 * SUM(o.within_10_min) / COUNT(*), 1) AS compliance_pct
-    FROM orders o
-    JOIN dark_stores d ON o.store_id = d.store_id
-    JOIN clusters c ON d.cluster_id = c.cluster_id
-    GROUP BY c.cluster_name, o.day_part
-    HAVING COUNT(*) >= 100
-),
-ranked AS (
-    SELECT cluster_name, day_part, orders, compliance_pct,
-           RANK() OVER (ORDER BY compliance_pct ASC) AS rnk
-    FROM cell
-)
-SELECT cluster_name, day_part, orders, compliance_pct, rnk
-FROM ranked
+
+WITH cell_stats AS (
+    SELECT c.cluster_name,o.day_part,
+        COUNT(o.order_id) AS orders,
+        ROUND(100.0 * SUM(o.within_10_min) / COUNT(*), 1) AS compliance_pct FROM orders o
+JOIN dark_stores ds
+        ON o.store_id = ds.store_id
+JOIN clusters c
+        ON ds.cluster_id = c.cluster_id
+GROUP BY c.cluster_name, o.day_part
+HAVING COUNT(o.order_id) >= 100),
+
+ranked_cells AS (
+    SELECT cluster_name,day_part,orders,compliance_pct,
+        RANK() OVER (ORDER BY compliance_pct ASC) AS rnk FROM cell_stats)
+
+SELECT cluster_name,day_part,orders,compliance_pct,rnk FROM ranked_cells 
 WHERE rnk <= 3
 ORDER BY rnk;
 ```
@@ -731,22 +890,25 @@ ORDER BY rnk;
 
 ```
 -- C6
+
 WITH cluster_stats AS (
-    SELECT c.city, c.cluster_name, COUNT(*) AS orders,
-           ROUND(100.0 * SUM(o.within_10_min) / COUNT(*), 1) AS compliance_pct
-    FROM orders o
-    JOIN dark_stores d ON o.store_id = d.store_id
-    JOIN clusters c ON d.cluster_id = c.cluster_id
-    GROUP BY c.city, c.cluster_name
-),
-ranked AS (
-    SELECT city, cluster_name, orders, compliance_pct,
-           RANK() OVER (PARTITION BY city ORDER BY compliance_pct ASC) AS rnk
-    FROM cluster_stats
+    SELECT c.city,c.cluster_name,
+        COUNT(o.order_id) AS orders,
+        ROUND(100.0 * SUM(o.within_10_min) / COUNT(*), 1) AS compliance_pct FROM orders o
+    JOIN dark_stores ds
+        ON o.store_id = ds.store_id
+    JOIN clusters c
+        ON ds.cluster_id = c.cluster_id
+GROUP BY c.city, c.cluster_name),
+
+ranked_clusters AS (
+    SELECT city,cluster_name,orders,compliance_pct,
+        RANK() OVER (PARTITION BY city ORDER BY compliance_pct ASC) AS rnk FROM cluster_stats
 )
-SELECT city, cluster_name, orders, compliance_pct
-FROM ranked
-WHERE rnk = 1;
+
+SELECT city,cluster_name,orders,compliance_pct FROM ranked_clusters
+WHERE rnk = 1
+ORDER BY city;
 ```
 
 **Output (markdown table):**
@@ -764,16 +926,21 @@ With overall compliance at 76.7%, this query identifies stores more than 20 perc
 
 ```
 -- C7
+
 WITH store_stats AS (
-    SELECT d.store_id, d.store_name, COUNT(*) AS orders,
-           ROUND(100.0 * SUM(o.within_10_min) / COUNT(*), 1) AS compliance_pct
-    FROM orders o
-    JOIN dark_stores d ON o.store_id = d.store_id
-    GROUP BY d.store_id, d.store_name
-)
-SELECT store_id, store_name, orders, compliance_pct
-FROM store_stats
-WHERE compliance_pct < (SELECT 100.0 * SUM(within_10_min) / COUNT(*) FROM orders) - 20;
+    SELECT ds.store_id,ds.store_name,
+        COUNT(o.order_id) AS orders,
+        ROUND(100.0 * SUM(o.within_10_min) / COUNT(*), 1) AS compliance_pct FROM orders o
+    JOIN dark_stores ds
+        ON o.store_id = ds.store_id
+GROUP BY ds.store_id, ds.store_name)
+
+SELECT store_id,store_name,orders,compliance_pct FROM store_stats
+WHERE compliance_pct < (
+    SELECT
+        100.0 * SUM(within_10_min) / COUNT(*) FROM orders
+) - 20
+ORDER BY compliance_pct ASC;
 ```
 
 **Output (markdown table):**
@@ -789,11 +956,14 @@ WHERE compliance_pct < (SELECT 100.0 * SUM(within_10_min) / COUNT(*) FROM orders
 
 ```
 -- C8
-SELECT c.city, o.order_week, COUNT(*) AS orders,
-       ROUND(100.0 * SUM(o.within_10_min) / COUNT(*), 1) AS compliance_pct
-FROM orders o
-JOIN dark_stores d ON o.store_id = d.store_id
-JOIN clusters c ON d.cluster_id = c.cluster_id
+
+SELECT c.city,o.order_week,
+    COUNT(o.order_id) AS orders,
+    ROUND(100.0 * SUM(o.within_10_min) / COUNT(*), 1) AS compliance_pct FROM orders o
+JOIN dark_stores ds
+    ON o.store_id = ds.store_id
+JOIN clusters c
+    ON ds.cluster_id = c.cluster_id
 GROUP BY c.city, o.order_week
 ORDER BY c.city, o.order_week;
 ```
@@ -825,11 +995,14 @@ ORDER BY c.city, o.order_week;
 
 ```
 -- C9
-SELECT c.cluster_name, o.day_part, COUNT(*) AS late_orders,
-       SUM(o.order_value_inr) AS late_order_value_inr
-FROM orders o
-JOIN dark_stores d ON o.store_id = d.store_id
-JOIN clusters c ON d.cluster_id = c.cluster_id
+
+SELECT c.cluster_name,o.day_part,
+    COUNT(o.order_id) AS late_orders,
+    SUM(o.order_value_inr) AS late_order_value_inr FROM orders o
+JOIN dark_stores ds
+    ON o.store_id = ds.store_id
+JOIN clusters c
+    ON ds.cluster_id = c.cluster_id
 WHERE o.delivery_minutes > 10
 GROUP BY c.cluster_name, o.day_part
 ORDER BY late_orders DESC
@@ -850,7 +1023,10 @@ LIMIT 3;
 
 ```
 -- C9b
-SELECT COUNT(*) AS total_late_orders FROM orders WHERE delivery_minutes > 10;
+
+SELECT
+    COUNT(*) AS total_late_orders FROM orders
+WHERE delivery_minutes > 10;
 ```
 
 **Output (markdown table):**
@@ -866,13 +1042,15 @@ SELECT COUNT(*) AS total_late_orders FROM orders WHERE delivery_minutes > 10;
 **Query:**
 
 ```
--- C10a
-SELECT COUNT(*) AS total_rows,
-       COUNT(DISTINCT order_id) AS d_order_id,
-       COUNT(DISTINCT store_id) AS d_store_id,
-       COUNT(DISTINCT category_id) AS d_category_id,
-       COUNT(DISTINCT order_hour) AS d_order_hour,
-       COUNT(DISTINCT day_part) AS d_day_part
+-- C10(a)
+
+SELECT
+    COUNT(*) AS total_rows,
+    COUNT(DISTINCT order_id) AS order_id_distinct,
+    COUNT(DISTINCT store_id) AS store_id_distinct,
+    COUNT(DISTINCT category_id) AS category_id_distinct,
+    COUNT(DISTINCT order_hour) AS order_hour_distinct,
+    COUNT(DISTINCT day_part) AS day_part_distinct
 FROM orders;
 ```
 
@@ -899,8 +1077,10 @@ Among store_id, category_id, order_hour and day_part, day_part has the lowest se
 **Query:**
 
 ```
--- C10b
-CREATE INDEX idx_orders_store_hour ON orders (store_id, order_hour);
+-- C10(b)
+
+CREATE INDEX idx_orders_store_hour
+ON orders (store_id, order_hour);
 SHOW INDEX FROM orders;
 ```
 
@@ -920,10 +1100,16 @@ SHOW INDEX FROM orders;
 **Query:**
 
 ```
--- C10c
-SELECT * FROM orders WHERE store_id = 5;
-SELECT * FROM orders WHERE store_id = 5 AND order_hour = 19;
-SELECT * FROM orders WHERE order_hour = 19;
+-- C10(c)
+ 
+SELECT * FROM orders
+WHERE store_id = 5;
+
+SELECT * FROM orders
+WHERE store_id = 5 AND order_hour = 19;
+
+SELECT * FROM orders
+WHERE order_hour = 19;
 ```
 
 `idx_orders_store_hour` is on (`store_id`, `order_hour`). A composite index is used from left to right: a filter can use the index efficiently only if it includes the leftmost column, `store_id`, and then continues with `order_hour`.
@@ -983,18 +1169,35 @@ Two bottlenecks are associated with picking inside the store, while the third is
 **Query:**
 
 ```
--- D1-H2
-SELECT CASE WHEN cat.category_name = 'Fresh Produce'
-            THEN 'Fresh Produce'
-            ELSE 'All other categories' END AS grp,
-       COUNT(*) AS orders,
-       ROUND(100.0 * SUM(o.within_10_min) / COUNT(*), 1) AS compliance_pct
+-- D1-H2: Fresh Produce vs all other orders
+
+SELECT
+CASE
+WHEN cat.category_name = 'Fresh Produce'
+THEN 'Fresh Produce'
+ELSE 'All other orders'
+END AS order_group,
+
+COUNT(*) AS orders,
+
+ROUND(100.0 * SUM(o.within_10_min) / COUNT(*),1) AS compliance_pct
 FROM orders o
-JOIN dark_stores d ON o.store_id = d.store_id
-JOIN clusters c ON d.cluster_id = c.cluster_id
-JOIN categories cat ON o.category_id = cat.category_id
+JOIN categories cat
+    ON o.category_id = cat.category_id
+JOIN dark_stores ds
+    ON o.store_id = ds.store_id
+JOIN clusters c
+    ON ds.cluster_id = c.cluster_id
+
 WHERE NOT (c.cluster_name = 'Koramangala-HSR' AND o.day_part = 'Afternoon')
-GROUP BY grp;
+
+GROUP BY
+CASE
+WHEN cat.category_name = 'Fresh Produce'
+THEN 'Fresh Produce'
+ELSE 'All other orders'
+END
+ORDER BY order_group;
 ```
 
 **Output (Numbers, markdown table):**
@@ -1168,16 +1371,26 @@ In the calculations below, **B** is the compliance rate for the dataset with the
 **Query:**
 
 ```
--- D3-B
-SELECT COUNT(*) AS orders,
-       ROUND(100.0 * SUM(o.within_10_min) / COUNT(*), 1) AS compliance_pct
+-- D3-B: Baseline compliance outside three bottleneck patterns
+
+SELECT
+    COUNT(*) AS orders,
+    ROUND(100.0 * SUM(o.within_10_min) / COUNT(*),1) AS compliance_pct
 FROM orders o
-JOIN dark_stores d ON o.store_id = d.store_id
-JOIN clusters c ON d.cluster_id = c.cluster_id
+JOIN dark_stores ds
+    ON o.store_id = ds.store_id
+JOIN clusters c
+    ON ds.cluster_id = c.cluster_id
+
 WHERE NOT (
-      (c.cluster_name = 'Andheri-Bandra West' AND o.day_part = 'Evening')
-   OR (c.cluster_name = 'Whitefield-Marathahalli' AND o.day_part = 'Morning')
-   OR (c.cluster_name = 'Koramangala-HSR' AND o.day_part = 'Afternoon')
+    (c.cluster_name = 'Andheri-Bandra West'
+        AND o.day_part = 'Evening')
+    OR
+    (c.cluster_name = 'Whitefield-Marathahalli'
+        AND o.day_part = 'Morning')
+    OR
+    (c.cluster_name = 'Koramangala-HSR'
+        AND o.day_part = 'Afternoon')
 );
 ```
 
@@ -1206,4 +1419,3 @@ The **expected gain** is the estimated number of late orders that could be recov
 The fixes are ordered from the largest estimated recovery to the smallest (220, 91, then 52). Reaching the target in all three groups could recover around 363 late orders over the eight-week period.
 
 
-[Report repositor](https://github.com/contact/report-content?content_url=https%3A%2F%2Fgithub.com%2Fmanas71845%2Fblinkit-ops-analysis\&re
